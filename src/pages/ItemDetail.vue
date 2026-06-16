@@ -46,9 +46,14 @@
             发起交换
           </button>
         </div>
-        <button v-else-if="item.status === ItemStatus.AVAILABLE" class="secondary-button" type="button" @click="offlineItem">
-          下架这件物品
-        </button>
+        <div v-else class="owner-actions">
+          <button class="secondary-button" type="button" @click="goToEdit">
+            编辑物品
+          </button>
+          <button v-if="item.status === ItemStatus.AVAILABLE" class="secondary-button" type="button" @click="offlineItem">
+            下架这件物品
+          </button>
+        </div>
       </article>
     </div>
   </section>
@@ -57,7 +62,7 @@
 
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { RouterLink, useRoute } from 'vue-router';
+import { RouterLink, useRoute, useRouter } from 'vue-router';
 
 import EmptyState from '@/components/common/EmptyState.vue';
 import ItemImageGallery from '@/components/common/ItemImageGallery.vue';
@@ -71,6 +76,7 @@ import { formatCondition, formatDate, formatItemStatus, statusToneClass } from '
 import { message } from '@/utils/message';
 
 const route = useRoute();
+const router = useRouter();
 const itemStore = useItemStore();
 const authStore = useAuthStore();
 const exchangeStore = useExchangeStore();
@@ -104,5 +110,10 @@ const requestExchange = async () => {
 const offlineItem = async () => {
   if (!item.value) return;
   await itemStore.offline(item.value.id);
+};
+
+const goToEdit = () => {
+  if (!item.value) return;
+  router.push(`/item/${item.value.id}/edit`);
 };
 </script>

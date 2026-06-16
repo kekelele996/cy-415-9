@@ -68,6 +68,27 @@ export const useItemStore = defineStore('items', {
       this.items = await itemApi.list();
       message('物品已下架', 'success');
     },
+    async updateItem(itemId: string, userId: string, patch: Partial<Item>) {
+      const item = this.items.find((i) => i.id === itemId);
+      if (!item) {
+        message('物品不存在', 'error');
+        return null;
+      }
+      if (item.user_id !== userId) {
+        message('只有发布者才能编辑', 'error');
+        return null;
+      }
+      const error = validateItemDraft(patch);
+      if (error) {
+        message(error, 'error');
+        return null;
+      }
+      const { status, ...updateData } = patch;
+      const updated = await itemApi.update(itemId, updateData);
+      this.items = await itemApi.list();
+      message('物品已更新', 'success');
+      return updated;
+    },
     assertCanExchange(userId: string) {
       const ownItems = this.availableMyItems(userId);
       if (!ownItems.length) {
